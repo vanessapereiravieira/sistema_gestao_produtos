@@ -1,0 +1,51 @@
+import json # importa o formato de dados "JSON"
+from http.server import BaseHTTPRequestHandler # cria o servidor e envia as requisições para o mesmo
+from http.server import HTTPServer # inicia o servidor
+
+# Função para enviar cabeçalhos JSON
+class Servidor(BaseHTTPRequestHandler):
+    def _set_headers(self, status=200): # envia o código de status HTTP
+        self.send_response(status) # envia o código HTTP
+        self.send_header('Content-Type', 'application/json') # diz que tipo de conteúdo é JSON
+        self.end_headers() # finaliza o cabeçalho HTTP e envia o corpo da resposta
+ 
+    # Função para ler JSON enviado pelo cliente
+    def _ler_json(self):
+        tamanho = int(self.headers.get('Content-Length', 0)) # armazena o tamanho do corpo da requisição
+        dados_brutos = self.rfile.read(tamanho) # lê os dados enviados da requisição
+        if dados_brutos:
+            return json.loads(dados_brutos) # converte os dados "JSON" para "DICT (dicionário) PYTHON"
+        return {} # retorna dicionário vazio se não houver dados
+
+    # Rota GET simples
+    def do_GET(self):
+        if self.path == "/status": # verifica se a rota é "status"
+            self._set_headers() # envia o cabeçalho HTTP dizendo: "status 200" e "conteúdo em JSON"
+            self.wfile.write(json.dumps({"status": "API online"}).encode('utf-8'))
+            # converte o dicionário de Python para JSON e transforma em bytes, enviando como resposta HTTP
+        else:
+            self._set_headers(404) # envia código 404 se rota não existir
+            self.wfile.write(json.dumps({"status": "Rota não encontrada"}).encode('utf-8'))
+            # gera JSON de erro e envia como bytes
+
+    # Rota POST simples
+    def do_POST(self):
+        if self.path == "/echo": # verifica se a rota é "echo"
+            dados = self._ler_json() # lê o JSON enviado pelo cliente
+            self._set_headers(201) # envia um cabeçalho HTTP com status 201 (criado)
+            self.wfile.write(json.dumps({"recebido": dados}).encode('utf-8'))
+            # converte o dicionário Python em JSON, transforma em bytes e envia
+        else:
+            self._set_headers(404) # envia código 404 se a rota não existir
+            self.wfile.write(json.dumps({"status": "Rota não foi encontrada"}).encode('utf-8'))
+            # gera JSON de erro e envia como bytes
+
+# Função para rodar o servidor
+def run(server_class=HTTPServer, handler_class=Servidor, port=8000):
+    server_address = ('', port) # endereço que o servidor vai rodar
+    server_httpd = server_class(server_address, handler_class) # cria um objeto do servidor HTTP que vai executar as requisições
+    print(f'Servidor rodando em http://127.0.0.1:{port}') # imprime no terminal a URL do servidor
+    server_httpd.serve_forever() # mantém o servidor ativo, escutando as requisições
+
+if __name__ == "__main__": # garante que o servidor só rode se o arquivo for executado diretamente
+    run()
