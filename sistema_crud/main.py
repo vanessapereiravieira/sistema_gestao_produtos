@@ -1,4 +1,5 @@
 from db.conexao_banco import criar_conexao
+from sistema_crud.crud_produto import inserirProduto, listarProdutos, atualizarProduto, deletarProduto
 
 conexao, cursor = criar_conexao()
 
@@ -22,26 +23,36 @@ def menu():
             inserirProduto(nome, descricao, preco, quantidade)
             print("Produto cadastrado com sucesso!!")
 
+
         # --- LISTAR ---
-        elif opcao == "2":
+        if opcao == "2":
             produto_lista = listarProdutos()
-            for produto in produto_lista:
-                print(produto)
+            if produto_lista:
+                for produto in produto_lista:
+                    
+                    print(f"ID: {produto['id']}")
+                    print(f"Nome: {produto['nome']}")
+                    print(f"Descrição: {produto['descricao']}")
+                    print(f"Preço: {produto['preco']}")
+                    print(f"Quantidade: {produto['quantidade']}")
+            else:
+                print("Nenhum produto cadastrado!!")
+
 
         # --- ATUALIZAR ---
         elif opcao == "3":
-            id = input("Digite o ID do produto:\n")
+            id_produto = int(input("Digite o ID do produto:\n"))
             nome = input("Digite o novo nome:\n")
             descricao = input("Digite a nova descrição:\n")
             preco = input("Digite o novo preço:\n")
             quantidade = input("Digite a nova quantidade:\n")
-            atualizarProduto(id, nome, descricao, preco, quantidade)
+            atualizarProduto(id_produto, nome, descricao, preco, quantidade)
             print("Produto atualizado com sucesso!!")
 
         # --- DELETAR ---
         elif opcao == "4":
-            id = input("Digite o ID do produto:\n")
-            deletarProduto(id)
+            id_produto = int(input("Digite o ID do produto:\n"))
+            deletarProduto(id_produto)
             print("Produto deletado com sucesso!!")
 
         # --- SAIR ---

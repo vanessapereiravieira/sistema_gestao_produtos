@@ -1,3 +1,8 @@
+import sys
+import os
+
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
 from db.conexao_banco import criar_conexao
 
 conexao, cursor = criar_conexao()
